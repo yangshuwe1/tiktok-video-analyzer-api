@@ -1,0 +1,141 @@
+# TikTok Video Feature Extractor Configuration
+
+# Processing settings
+processing:
+  batch_size: 16
+  enable_progress_bar: true
+  parallel: false
+  max_workers: 4
+  
+# Feature extraction settings
+features:
+  audio:
+    enabled: true
+    sample_rate: 16000
+    chunk_duration: 30.0
+    overlap_duration: 2.0
+    vad_threshold: 0.2
+    noise_reduce_strength: 0.1
+    extract_vocals: true
+    transcribe_speech: true
+    detect_music: true
+    detect_events: false
+    
+  visual:
+    enabled: true
+    extract_keyframes: true
+    extract_highlights: false
+    frame_rate: 3
+    max_frames: 50
+    batch_size: 8
+    
+  multimodal:
+    enabled: true
+    use_yolo: true
+    use_blip: true
+    use_clip: true
+    use_gpt4o: true 
+    representative_frames: 3
+    batch_size: 16
+    image_compression:
+      max_dimension: 512
+      quality: 85
+
+# Model settings
+models:
+  yolo:
+    model_path: "models/yolov8s-world.pt"
+    confidence_threshold: 0.8
+    fallback_model: "models/yolov8x.pt"
+  whisper:
+    model_size: "small"
+    language: "en"
+    task: "transcribe"
+  demucs:
+    model_name: "htdemucs"
+  blip:
+    model_name: "Salesforce/blip-image-captioning-base"
+  clip:
+    model_name: "ViT-B/32"
+  gpt4o: 
+    model_name: "gpt-4o-mini"  
+    max_tokens: 2048
+    temperature: 0.1
+    input_price_per_1k: 0.0006
+    output_price_per_1k: 0.0024 
+    prompt: |
+        You are a professional TikTok video content analysis expert. 
+        Please analyze the following video keyframes and provide comprehensive content analysis.
+
+        Please carefully observe all frames and analyze based on the following information:
+        1. Visual content of each frame
+        2. Detected objects and products
+        3. Audio transcription content (if available)
+        4. Coherence and storytelling between frames
+
+        Please return a JSON format response with the following structure:
+        {{
+            "video_description": "comprehensive description of the entire video",
+            "primary_category": "main product category",
+            "secondary_category": "secondary product category", 
+            "tertiary_category": "specific product type",
+            "commercial_intent": "commercial/non-commercial/educational",
+            "product_placement": "explicit/subtle/none",
+            "key_products": ["product1", "product2", ...],
+            "brands_mentioned": ["brand1", "brand2", ...],
+            "content_creative_ideas": "content creative approach (Before/After, Tutorial, Review, etc.)",
+            "emotional_value": "emotional appeal (confidence, beauty, empowerment, etc.)",
+            "selling_points": ["key selling points like long-wear, oil-control, time-saving, eco-friendly, etc."],
+            "user_demographics": "specific target user group (age, gender, lifestyle, etc. )",
+            "user_preferences": "specific target user preferences (color, size, etc. )",
+            "user_pain_points": "specific target user pain points (skin type, skin concerns, etc. )",
+            "user_goals": "specific target user goals (skin care, makeup, etc. )",
+            "compliance_issues": ["issue1", "issue2", ...],
+            "engagement_potential": "high/medium/low",
+            "trend_alignment": ["current_trend1", "current_trend2", ...],
+            "optimization_suggestions": {{
+                "content": ["suggestion1", "suggestion2", ...],
+                "product_placement": ["suggestion1", "suggestion2", ...],
+                "content_creative_ideas": ["suggestion1", "suggestion2", ...],
+                "emotional_value": ["suggestion1", "suggestion2", ...],
+                "compliance_issues": ["suggestion1", "suggestion2", ...],
+            }}
+        }}
+
+        IMPORTANT: Please ensure your JSON response is complete and properly formatted. Do not truncate the response.
+
+        Analysis requirements:
+        - Focus on commercial intent and product showcase
+        - Identify main product categories and brands
+        - Analyze target audience demographics and preferences
+        - Evaluate commercial value of content
+        - Identify content creative approach (Before/After, Tutorial, etc.)
+        - Analyze emotional value and appeal
+        - Extract key selling points and product benefits
+        - Provide brief analysis for each frame
+        - Compliance considers 25 items total, such as:
+            - Auctions: Flags content promoting bidding or auction-based sales models.
+            - Exaggerated promises: Detects unrealistic claims such as "instant results" or "guaranteed outcomes."
+            - False or misleading info: Identifies fake reviews, unverified claims, or inconsistent product messaging.
+            - Gambling & gamification: Flags lottery, prize wheels, or game-like mechanics that simulate gambling.
+            - Illegal or criminal activity: Detects promotion of counterfeits, unlicensed products, or criminal behavior.
+        - Analyze user journey and conversion funnel
+        - Identify content effectiveness indicators
+        - Evaluate brand safety and compliance risks
+        - Assess competitive positioning
+        Audio transcription content: {audio_transcript}
+  openai_api_key: "Your OpenAI API Key"
+
+# Output settings
+output:
+  save_frames: false
+  save_audio: false
+  output_format: ["csv", "json"]
+  output_dir: "data/results"
+  create_video_subdirs: true
+  
+# Logging settings
+logging:
+  level: "INFO"
+  log_file: "D:/tiktok/logs/processing.log"
+  enable_console_output: true 

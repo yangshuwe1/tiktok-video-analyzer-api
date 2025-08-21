@@ -1,0 +1,92 @@
+# Core dependencies
+torch
+torchvision
+torchaudio
+opencv-python
+numpy<2.0.0
+pandas
+Pillow
+tqdm
+
+# Audio processing
+ffmpeg-python
+openai-whisper
+librosa
+soundfile
+scipy
+
+# OpenAI API
+openai
+
+# Audio source separation
+dora-search
+pyyaml
+demucs
+
+# Computer vision and ML
+ultralytics
+transformers
+scikit-learn
+
+# Qwen multimodal model
+modelscope
+transformers_stream_generator
+einops
+
+# Model optimization
+bitsandbytes
+accelerate
+auto-gptq
+
+# Image processing
+scikit-image
+
+# Utilities
+matplotlib
+seaborn
+jupyter
+ipykernel
+shazamio
+protobuf
+
+# Django and REST Framework
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+django-filter==23.3
+drf-yasg==1.21.7
+
+# Database
+psycopg2-binary==2.9.9
+dj-database-url==2.1.0
+
+# Background tasks
+celery==5.3.4
+redis==5.0.1
+
+# Environment and configuration
+python-decouple==3.8
+django-environ==0.11.2
+
+# API documentation
+drf-yasg==1.21.7
+
+# Nest_asyncio
+nest_asyncio
+
+# python-dotenv
+python-dotenv
+
+# pytest
+pytest
+pytest-django
+pytest-asyncio
+pytest-cov
+pytest-mock
+pytest-timeout
+
+# flower
+flower
+
+git+https://github.com/openai/CLIP.git
+

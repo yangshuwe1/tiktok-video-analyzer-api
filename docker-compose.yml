@@ -1,0 +1,88 @@
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: tiktok-postgres
+    environment:
+      POSTGRES_DB: tiktok_db
+      POSTGRES_USER: tiktok_user
+      POSTGRES_PASSWORD: tiktok_password
+      POSTGRES_HOST: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # Redis for Celery
+  redis:
+    image: redis:7-alpine
+    container_name: tiktok-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  celery:
+    build: .
+    container_name: tiktok-celery-worker
+    command: celery -A tiktok_api worker --loglevel=info --pool=solo --concurrency=1
+    volumes:
+      - ./:/app
+    environment:
+      - PYTHONPATH=/app
+      - CUDA_VISIBLE_DEVICES=0
+      - YOLO_CONFIG_DIR=/tmp/ultralytics
+      - DATABASE_URL=postgresql://tiktok_user:tiktok_password@postgres:5432/tiktok_db
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - POSTGRES_HOST=postgres
+      - DJANGO_SETTINGS_MODULE=tiktok_api.settings.base
+    working_dir: /app
+    depends_on:
+      - postgres
+      - redis
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # Main Django Application
+  tiktok-analyzer:
+    build: .
+    container_name: tiktok-video-analyzer
+    ports:
+      - "8000:8000"  # Django development server
+      - "8888:8888"  # Jupyter notebook
+    volumes:
+      - ./:/app
+    environment:
+      - PYTHONPATH=/app
+      - CUDA_VISIBLE_DEVICES=0
+      - YOLO_CONFIG_DIR=/tmp/ultralytics
+      - DATABASE_URL=postgresql://tiktok_user:tiktok_password@postgres:5432/tiktok_db
+      - REDIS_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - POSTGRES_HOST=postgres
+      - DJANGO_SETTINGS_MODULE=tiktok_api.settings.base
+    working_dir: /app
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+    command: ["jupyter", "notebook", "--ip=0.0.0.0", "--port=8888", "--no-browser", "--allow-root", "--NotebookApp.token=''", "--NotebookApp.password=''", "--NotebookApp.allow_origin='*'", "--NotebookApp.allow_remote_access=True"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  postgres_data: 
